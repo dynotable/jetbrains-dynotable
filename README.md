@@ -1,13 +1,13 @@
 # DynoTable for JetBrains IDEs
 
 Write SQL, PartiQL and OpenSearch queries in JetBrains IDEs. The [DynoTable](https://dynotable.com)
-desktop app serves the language features and runs the queries.
+desktop app provides completion and other language features and runs your queries.
 
-- Completion from your real table schemas and index mappings.
-- Diagnostics with quick fixes, hover, the query plan above each statement, formatting, and
-  rename of table aliases.
-- **Run** a statement. The rows show in a results tool window.
-- An explorer of the tables and indices of your DynoTable profile.
+- Get completions from your table schemas and index mappings.
+- Check diagnostics, apply quick fixes, inspect query plans above statements, and see details on
+  hover. You can format queries and rename table aliases.
+- Click **Run** to see a statement's rows in the results tool window.
+- Browse the tables and indices in your DynoTable profile in the explorer.
 - **Open in DynoTable** opens the app at the statement's table or index.
 
 Full guide: [dynotable.com/docs/jetbrains](https://dynotable.com/docs/jetbrains).
@@ -47,7 +47,7 @@ An OpenSearch query DSL search, in `orders.opensearch`. The first line names the
 2. Go to **Settings → Editor integration**.
 3. Switch on **Editor integration**.
 
-You do this one time. After that, the plugin starts DynoTable when it needs the app.
+After setup, the plugin starts DynoTable when it needs the app.
 
 ## Query files
 
@@ -57,7 +57,7 @@ You do this one time. After that, the plugin starts DynoTable when it needs the 
 | `*.partiql`       | DynoTable PartiQL    | DynamoDB PartiQL                         |
 | `*.opensearch`    | DynoTable OpenSearch | One OpenSearch query: JSON DSL or Lucene |
 
-DynoTable serves these files also when they are scratch files or outside the project.
+DynoTable also supports scratch files and files outside the project with these extensions.
 
 DynoTable does not attach to other `.sql` files. To attach one, open it and run
 **Tools › DynoTable › Attach SQL File to DynoTable**. The action adds the file to the **SQL files**
@@ -88,8 +88,8 @@ All actions are in **Tools › DynoTable** and in **Find Action**.
   whole file.
 - **Results.** The **DynoTable Results** tool window shows the rows of the last run. It shows the
   total only when DynoTable knows it. A run returns up to 500 rows. The **Copy All Rows** menu in its
-  toolbar copies the rows as CSV or JSON. **Cancel Run** (the stop icon) stops the run. Closing the results tab also stops it. You can run one
-  statement at a time.
+  toolbar copies the rows as CSV or JSON. You can run one statement at a time. To stop it, click
+  **Cancel Run** (the stop icon) or close the results tab.
   - Click a cell, drag over cells, click a row number or click a column name to select. Cmd+C
     (Ctrl+C) copies one cell as its value, and more cells as tab-separated text with no header. When
     you select 2 or more number cells in a column, the status bar shows their count, sum, average,
@@ -112,12 +112,12 @@ All actions are in **Tools › DynoTable** and in **Find Action**.
   **Settings › Keymap**.
 - **Explorer.** The **DynoTable** tool window shows your DynamoDB tables and, for each OpenSearch
   target, its indices. **Refresh DynoTable Explorer** reads the lists again.
-- **Pick index.** In an OpenSearch query, run **Pick OpenSearch Index** to write the index line.
-- **Validate against the index.** In an OpenSearch JSON query, this intention action asks the index
-  if the query is valid. Nothing runs.
-- **PartiQL writes** do not run from the editor. **Stage in DynoTable** opens the statement's table
-  in the app. The statement stays in the editor.
-- **Open Documentation.** Run **Open DynoTable Documentation** to open the full guide.
+- In an OpenSearch query, run **Pick OpenSearch Index** to write the index line.
+- In an OpenSearch JSON query, use **Validate against the index** to check the query without
+  running it.
+- For a PartiQL write, use **Stage in DynoTable** to open the statement's table in the app.
+  The editor keeps the statement open and does not execute it.
+- Run **Open DynoTable Documentation** to open the full guide.
 
 ## Profiles
 
@@ -128,8 +128,8 @@ A connection uses one DynoTable profile.
   DynoTable status bar widget also offers it. The IDE keeps your choice for this project, on this
   computer only.
 
-The status bar widget shows the profile you selected. Click it to see what to do when DynoTable is
-not connected. **Reconnect DynoTable** connects again.
+The status bar widget shows the profile you selected. If the connection drops, click the widget
+for help or run **Reconnect DynoTable**.
 
 ## DynoTable runs in the background
 
@@ -154,7 +154,7 @@ The plugin is free. What runs depends on your DynoTable licence, as in the app:
 - **Free (signed in):** completion, diagnostics, PartiQL `SELECT`, and OpenSearch queries.
 - **Trial or paid:** running SQL statements, as in the SQL Workbench. This includes SQL that
   reads an OpenSearch index and a JOIN across DynamoDB and OpenSearch.
-- **Signed out:** nothing. Sign in to DynoTable.
+- Sign in to DynoTable to use the plugin.
 
 See [Activation](https://dynotable.com/docs/activation) for the licence states.
 
@@ -176,10 +176,10 @@ The IDE does not sync **App path** and **User data directory** to other computer
 The plugin connects only to the DynoTable app on your computer (`127.0.0.1`). It reads the
 connection token from the app's port file and does not store it.
 
-The IDE shows all language server traffic in the **Services** tool window (the LSP console). This
-traffic includes the token, on each connection. When you switch on debug logging for language
-services, the IDE's language services logs also contain it. DynoTable makes a new random token each time the app starts.
-The token is valid only on `127.0.0.1`.
+The **Services** tool window (the LSP console) shows all language server traffic, including the
+token for each connection. The language services logs also include the token if you enable debug
+logging. DynoTable generates a new random token on each startup. The token is valid only on
+`127.0.0.1`.
 
 ## Platforms
 

@@ -38,7 +38,8 @@ An OpenSearch query DSL search, in `orders.opensearch`. The first line names the
 - A JetBrains IDE with language server support, version 2026.3 or later: IntelliJ IDEA, DataGrip,
   WebStorm, PyCharm, GoLand, Rider and others.
 - A trusted project.
-- The DynoTable desktop app, version 1.19.0 or later, installed on the same computer.
+- The DynoTable desktop app, version 1.19.0 or later, installed on the same computer as the IDE. For
+  a project in a container or in WSL, see [Platforms](#platforms).
 - The Editor integration switched on in the app. **It is off by default.**
 
 ### Switch on the Editor integration
@@ -184,12 +185,28 @@ logging. DynoTable generates a new random token on each startup. The token is va
 
 ## Platforms
 
-Tested on macOS. Windows and Linux are not verified yet.
+Tested on macOS. Windows is not verified yet.
+
+Partly tested on Linux (Ubuntu 26.04, IntelliJ IDEA 2026.3.2), with a project on the same computer
+and DynoTable SQL queries on DynamoDB Local:
+
+- These work: connect, completion, **Run**, **Attach SQL File**, the **SQL files** setting and **New
+  DynoTable Query**.
+- These are not verified yet: PartiQL and OpenSearch queries, **Open in DynoTable**, and that the
+  plugin starts the app.
+
+These should work, but they are not verified yet:
+
+- Dev Containers that the IDE opens natively: the IDE runs on your computer, and only the project is
+  in the container. They need the Ultimate features of the IDE. In IDEs other than IntelliJ IDEA, you
+  may need to switch on **Open devcontainer projects natively** in **Settings → Advanced Settings**.
+- Projects in WSL that you open in an IDE on Windows.
 
 These are not supported:
 
-- Remote development (JetBrains Gateway, JetBrains Client) and projects in WSL. DynoTable serves only
-  files on this computer.
+- Remote development with JetBrains Gateway or JetBrains Client, for example a project on an SSH host
+  or a Dev Container that opens in JetBrains Client. The part of the IDE that runs the plugin must be
+  on the same computer as DynoTable. With Gateway and Client, it is on the remote side.
 - Light Edit mode.
 - Android Studio: it has no language server support.
 

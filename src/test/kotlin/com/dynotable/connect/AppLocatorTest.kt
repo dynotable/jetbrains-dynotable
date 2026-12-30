@@ -70,7 +70,7 @@ class AppLocatorTest {
   // Tests must never find the installed app.
   @Test
   fun `the test app root replaces every standard location`() {
-    val fs = FakeFs(mapOf("/Applications/DynoTable.app/Contents/MacOS/DynoTable" to "", "/usr/bin/dynotable" to ""))
+    val fs = FakeFs(mapOf("/Applications/DynoTable.app/Contents/MacOS/DynoTable" to "", "/usr/bin/dynotable" to "", "/snap/bin/dynotable" to ""))
     assertNull(locateApp(fs, Platform.MAC, emptyMap(), "/U", "", "/t"))
     assertNull(locateApp(fs, Platform.LINUX, emptyMap(), "/U", "", "/t"))
     assertEquals(AppLocation("/t/dynotable"), locateApp(FakeFs(mapOf("/t/dynotable" to "")), Platform.LINUX, emptyMap(), "/U", "", "/t"))

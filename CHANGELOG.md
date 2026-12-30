@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- On Linux, the plugin finds a snap install of DynoTable and its port file.
+
 ## 0.1.5 (2026-11-24)
 
 - DynoTable Results: the value viewer formats a string as JSON only when JavaScript `JSON.parse` would

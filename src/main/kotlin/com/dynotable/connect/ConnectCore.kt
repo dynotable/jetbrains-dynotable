@@ -94,7 +94,7 @@ class ConnectCore(private val project: Project, private val cs: CoroutineScope) 
     env,
     overrides.minAppVersion,
     launcherOff = { settings.userDataDir.isNotEmpty() },
-    locate = { locateApp(Fs.Local, platform, env, home, settings.appPath, overrides.testAppRoot) },
+    locate = ::locate,
     readPortFile = ::readPort,
     spawner = { this@ConnectCore.spawner.start(it) },
   )
@@ -261,7 +261,9 @@ class ConnectCore(private val project: Project, private val cs: CoroutineScope) 
   private fun clientOf(attempt: Int): LspClient? =
     manager().getClients(DynoTableIntegrationProvider::class.java).firstOrNull { (it.descriptor as? DynoTableClientDescriptor)?.attempt == attempt }
 
-  private fun readPort(): PortFile? = readPortFile(Fs.Local, portFilePath(platform, env, home, settings.userDataDir, overrides))
+  private fun locate(): AppLocation? = locateApp(Fs.Local, platform, env, home, settings.appPath, overrides.testAppRoot)
+
+  private fun readPort(): PortFile? = readPortFile(Fs.Local, portFilePath(platform, env, home, settings.userDataDir, overrides, ::locate))
 
   /**
    * Polls the port file with `java.nio`: the app replaces it with an atomic rename, and its folder

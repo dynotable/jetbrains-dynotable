@@ -2,6 +2,9 @@ package com.dynotable.connect
 
 import com.intellij.util.text.SemVer
 
+private const val DEB_BINARY = "/usr/bin/dynotable"
+internal const val SNAP_BINARY = "/snap/bin/dynotable"
+
 data class AppLocation(
   /** The executable to spawn. */
   val binary: String,
@@ -31,8 +34,9 @@ fun locateApp(fs: Fs, platform: Platform, env: Map<String, String>, home: String
       squirrelRoot(fs, testAppRoot ?: platform.join(local, "dynotable"))
     }
     Platform.LINUX -> {
-      val binary = if (testAppRoot != null) platform.join(testAppRoot, "dynotable") else "/usr/bin/dynotable"
-      if (fs.isFile(binary)) AppLocation(binary) else null
+      // The deb wins when both are installed.
+      val binaries = if (testAppRoot != null) listOf(platform.join(testAppRoot, "dynotable")) else listOf(DEB_BINARY, SNAP_BINARY)
+      binaries.firstOrNull(fs::isFile)?.let { AppLocation(it) }
     }
   }
 }

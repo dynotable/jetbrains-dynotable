@@ -89,15 +89,34 @@ interface Fs {
   }
 }
 
-fun defaultUserDataDir(platform: Platform, env: Map<String, String>, home: String): String = when (platform) {
+/**
+ * [locate] is the app that the launcher starts, so the port file is the one that app writes. Another
+ * probe can find another install, whose directory the app never writes.
+ */
+fun defaultUserDataDir(platform: Platform, env: Map<String, String>, home: String, locate: () -> AppLocation?): String = when (platform) {
   Platform.MAC -> platform.join(home, "Library", "Application Support", "DynoTable")
   Platform.WINDOWS -> platform.join(env["APPDATA"]?.ifEmpty { null } ?: platform.join(home, "AppData", "Roaming"), "DynoTable")
-  Platform.LINUX -> platform.join(env["XDG_CONFIG_HOME"]?.ifEmpty { null } ?: platform.join(home, ".config"), "DynoTable")
+  Platform.LINUX -> {
+    // A snap app gets its own config directory. The host XDG_CONFIG_HOME does not reach it.
+    val config = if (locate()?.binary == SNAP_BINARY) {
+      platform.join(home, "snap", "dynotable", "current", ".config")
+    } else {
+      env["XDG_CONFIG_HOME"]?.ifEmpty { null } ?: platform.join(home, ".config")
+    }
+    platform.join(config, "DynoTable")
+  }
 }
 
 /** [userDataDir] is the setting, empty when unset. */
-fun portFilePath(platform: Platform, env: Map<String, String>, home: String, userDataDir: String, overrides: Overrides): String =
-  platform.join(overrides.testUserDataDir ?: userDataDir.ifEmpty { null } ?: defaultUserDataDir(platform, env, home), "lsp-port.json")
+fun portFilePath(
+  platform: Platform,
+  env: Map<String, String>,
+  home: String,
+  userDataDir: String,
+  overrides: Overrides,
+  locate: () -> AppLocation?,
+): String =
+  platform.join(overrides.testUserDataDir ?: userDataDir.ifEmpty { null } ?: defaultUserDataDir(platform, env, home, locate), "lsp-port.json")
 
 /** `null` when the file is missing, or not a port file yet (the app may be in the middle of its write). */
 fun readPortFile(fs: Fs, path: String): PortFile? {

@@ -143,7 +143,8 @@ after you close the IDE, and the next IDE window uses it again.
 - **macOS:** a permission prompt from DynoTable can name your IDE. This is because the IDE started
   the app.
 - **Linux:** the plugin cannot read the app version before it starts the app. An app that is too
-  old opens a window one time. An AppImage install needs the **App path** setting.
+  old opens a window one time. An AppImage install needs the **App path** setting. When the deb and
+  the snap are both installed, the plugin uses the deb.
 - If you updated DynoTable but did not restart it, the old app can open a window one time. Restart
   DynoTable.
 

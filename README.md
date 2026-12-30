@@ -183,12 +183,25 @@ logging. DynoTable generates a new random token on each startup. The token is va
 
 ## Platforms
 
-Tested on macOS. Windows and Linux are not verified yet.
+Tested on macOS. Windows is not verified yet.
+
+Partly tested on Linux (Ubuntu 26.04, IntelliJ IDEA 2026.3.2), with a project on the same computer:
+
+- These work: connect, completion, **Run**, **Attach SQL File**, the **SQL files** setting and **New
+  DynoTable Query**.
+- These are not verified yet: **Open in DynoTable**, and that the plugin starts the app.
+
+These should work, but they are not verified yet:
+
+- Native Dev Containers, where the IDE stays on this computer. They need the Ultimate features of
+  the IDE. IDEs other than IntelliJ IDEA may need the setting **Open devcontainer projects
+  natively**.
+- Projects in WSL that you open in an IDE on Windows.
 
 These are not supported:
 
-- Remote development (JetBrains Gateway, JetBrains Client) and projects in WSL. DynoTable serves only
-  files on this computer.
+- JetBrains Gateway and JetBrains Client. The part of the IDE that runs the plugin must be on the
+  same computer as DynoTable. With Gateway and Client, it is on the remote side.
 - Light Edit mode.
 - Android Studio: it has no language server support.
 

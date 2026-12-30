@@ -17,6 +17,7 @@ The app writes a **port file** while it serves:
 | macOS    | `~/Library/Application Support/DynoTable/lsp-port.json`              |
 | Windows  | `%APPDATA%\DynoTable\lsp-port.json`                                  |
 | Linux    | `$XDG_CONFIG_HOME/DynoTable/lsp-port.json` (default `~/.config/...`) |
+| Snap     | `~/snap/dynotable/current/.config/DynoTable/lsp-port.json`           |
 
 ```json
 {"port": 41120, "token": "…", "pid": 48213}

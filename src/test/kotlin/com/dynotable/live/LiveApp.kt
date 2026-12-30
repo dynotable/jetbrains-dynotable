@@ -12,6 +12,7 @@ import com.dynotable.connect.Spawner
 import com.dynotable.connect.TEST_MIN_APP_VERSION_PROPERTY
 import com.dynotable.connect.TEST_USER_DATA_DIR_PROPERTY
 import com.dynotable.connect.defaultUserDataDir
+import com.dynotable.connect.locateApp
 import com.dynotable.connect.portFilePath
 import com.dynotable.connect.readPortFile
 import com.dynotable.harness.Harness
@@ -67,6 +68,10 @@ private fun requireOutsideBundles(path: Path) {
   }
 }
 
+/** The user data directory of the installed app. */
+private fun realUserDataDir(platform: Platform, env: Map<String, String>, home: String): String =
+  defaultUserDataDir(platform, env, home) { locateApp(Fs.Local, platform, env, home, "", null) }
+
 /**
  * The app's user data directory for the live run. Never the real one, nor
  * DYNOTABLE_LIVE_DENY_USER_DATA_DIR, nor a directory inside or around either of them.
@@ -75,7 +80,7 @@ fun liveUserDataDir(env: Map<String, String>, home: String, platform: Platform =
   val dir = env["DYNOTABLE_LIVE_USER_DATA_DIR"]?.ifEmpty { null } ?: error("testLive needs DYNOTABLE_LIVE_USER_DATA_DIR.")
   require(Path.of(dir).isAbsolute) { "DYNOTABLE_LIVE_USER_DATA_DIR must be absolute." }
   val live = canonical(dir, platform)
-  val denied = listOfNotNull(defaultUserDataDir(platform, env, home), env["DYNOTABLE_LIVE_DENY_USER_DATA_DIR"]?.ifEmpty { null })
+  val denied = listOfNotNull(realUserDataDir(platform, env, home), env["DYNOTABLE_LIVE_DENY_USER_DATA_DIR"]?.ifEmpty { null })
   for (deny in denied.map { canonical(it, platform) }) {
     require(!live.startsWith(deny) && !deny.startsWith(live)) { "DYNOTABLE_LIVE_USER_DATA_DIR overlaps a user data directory that live tests must not touch." }
   }
@@ -231,11 +236,11 @@ object LiveApp {
       .filter { it.startsWith("n") }.map { it.drop(1) }
     // A failed lsof lists nothing; the app always has files open in its own directory.
     check(names.any { it.startsWith("$dir/") }) { "lsof shows no open file of the apps on $dir" }
-    val real = defaultUserDataDir(Platform.current(), env, home).lowercase()
+    val real = realUserDataDir(Platform.current(), env, home).lowercase()
     val leaks = names.filter { it.lowercase() == real || it.lowercase().startsWith("$real/") }
     check(leaks.isEmpty()) { "an app on $dir has files open in the real user data directory: $leaks" }
     // Only the time stamp: a test never reads the real port file.
-    val realPortFile = Path.of(defaultUserDataDir(Platform.current(), env, home), "lsp-port.json")
+    val realPortFile = Path.of(realUserDataDir(Platform.current(), env, home), "lsp-port.json")
     val started = pids.mapNotNull { ProcessHandle.of(it).flatMap { p -> p.info().startInstant() }.orElse(null) }.minOrNull()
       ?: error("the start time of the apps on $dir is unknown")
     check(!Files.exists(realPortFile) || Files.getLastModifiedTime(realPortFile).toInstant() < started) {
@@ -307,7 +312,7 @@ fun liveFixture(project: TestFixture<Project>, minAppVersion: String? = null): T
   val appPath = settings.appPath
   settings.appPath = LiveApp.wrapper
   val home = System.getProperty("user.home")
-  check(portFilePath(Platform.current(), System.getenv(), home, settings.userDataDir, Overrides.of(true, System::getProperty)) == LiveApp.portFile.toString()) {
+  check(portFilePath(Platform.current(), System.getenv(), home, settings.userDataDir, Overrides.of(true, System::getProperty)) { null } == LiveApp.portFile.toString()) {
     "the plugin does not read the live port file"
   }
   val spawns = SpawnRecorder(guardedSpawner(LiveApp.wrapper))

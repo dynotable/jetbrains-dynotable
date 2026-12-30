@@ -49,7 +49,7 @@ class DiscoveryTest {
   @Test
   fun `in test mode an unset seam reaches neither the real port file nor an installed app`() {
     val overrides = Overrides.of(testMode = true) { null }
-    val path = portFilePath(Platform.MAC, emptyMap(), "/Users/u", "", overrides)
+    val path = portFilePath(Platform.MAC, emptyMap(), "/Users/u", "", overrides) { null }
     assertFalse(path.startsWith("/Users/u/"), path)
     val installed = FakeFs(mapOf("/Applications/DynoTable.app/Contents/MacOS/DynoTable" to "", "/usr/bin/dynotable" to ""))
     assertNull(locateApp(installed, Platform.MAC, emptyMap(), "/Users/u", "", overrides.testAppRoot))
@@ -65,14 +65,50 @@ class DiscoveryTest {
   )
   fun `the port file of each OS`(platform: Platform, name: String?, value: String?, expected: String) {
     val env = if (name == null) emptyMap() else mapOf(name to value!!)
-    assertEquals(expected, portFilePath(platform, env, "/Users/u", "", Overrides.of(false) { null }))
+    assertEquals(expected, portFilePath(platform, env, "/Users/u", "", Overrides.of(false) { null }) { null })
   }
 
   // The test dir wins over the setting, so a developer's userDataDir cannot send a test to their own app.
   @Test
   fun `the userDataDir setting replaces the standard dir, and the test dir replaces both`() {
-    assertEquals("/ud/lsp-port.json", portFilePath(Platform.MAC, emptyMap(), "/U", "/ud", Overrides(null, null, MIN_APP_VERSION)))
-    assertEquals("/t/lsp-port.json", portFilePath(Platform.MAC, emptyMap(), "/U", "/ud", Overrides("/t", null, MIN_APP_VERSION)))
+    assertEquals("/ud/lsp-port.json", portFilePath(Platform.MAC, emptyMap(), "/U", "/ud", Overrides(null, null, MIN_APP_VERSION)) { null })
+    assertEquals("/t/lsp-port.json", portFilePath(Platform.MAC, emptyMap(), "/U", "/ud", Overrides("/t", null, MIN_APP_VERSION)) { null })
+  }
+
+  /** The app that starts, and the port file that the plugin reads, as [ConnectCore] pairs them. */
+  private fun linux(installed: List<String>, appPath: String = ""): Pair<String?, String> {
+    val env = mapOf("XDG_CONFIG_HOME" to "/cfg")
+    val locate = { locateApp(FakeFs(installed.associateWith { "" }), Platform.LINUX, env, "/home/u", appPath, null) }
+    return locate()?.binary to portFilePath(Platform.LINUX, env, "/home/u", "", Overrides.of(false) { null }, locate)
+  }
+
+  private val deb = "/usr/bin/dynotable"
+  private val snap = "/snap/bin/dynotable"
+  private val snapPortFile = "/home/u/snap/dynotable/current/.config/DynoTable/lsp-port.json"
+
+  // A snap app writes its port file below ~/snap, and the host XDG_CONFIG_HOME does not reach it.
+  @Test
+  fun `a snap install starts the snap and reads its port file`() {
+    assertEquals(snap to snapPortFile, linux(listOf(snap)))
+  }
+
+  // Starting one install and waiting for the other's port file never connects.
+  @Test
+  fun `with both installed, the start and the port file are the deb's`() {
+    assertEquals(deb to "/cfg/DynoTable/lsp-port.json", linux(listOf(deb, snap)))
+  }
+
+  // A directory chosen from the standard locations would be the deb's.
+  @Test
+  fun `an app path to the snap reads the snap port file while the deb is installed`() {
+    assertEquals(snap to snapPortFile, linux(listOf(deb, snap), appPath = snap))
+  }
+
+  // A directory chosen because a snap exists would be the snap's.
+  @Test
+  fun `an app path to an AppImage reads the XDG port file while the snap is installed`() {
+    val appImage = "/opt/DynoTable.AppImage"
+    assertEquals(appImage to "/cfg/DynoTable/lsp-port.json", linux(listOf(snap, appImage), appPath = appImage))
   }
 
   private fun read(text: String) = readPortFile(FakeFs(mapOf("/p" to text)), "/p")

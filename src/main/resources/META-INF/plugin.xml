@@ -30,6 +30,10 @@
   ]]></description>
 
   <change-notes><![CDATA[
+    <p>0.1.6</p>
+    <ul>
+      <li>On Linux, the plugin finds a snap install of DynoTable and its port file.</li>
+    </ul>
     <p>0.1.5</p>
     <ul>
       <li>DynoTable Results: the value viewer formats a string as JSON only when JavaScript <code>JSON.parse</code>

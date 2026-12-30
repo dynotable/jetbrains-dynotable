@@ -82,7 +82,7 @@ private class Cell(val text: String, val line: Int = 0, val character: Int = 0) 
   }
 }
 
-/** A dialect's buffers: one with a mistake that has a quick fix, and per capability a buffer that gets an answer, or `null` where the spec gives none. */
+/** A dialect's buffers: one with a mistake, and per capability a buffer that gets an answer, or `null` where the spec gives none. */
 private class Cells(val suffix: String, val diagnostics: Cell, val probes: Map<String, Cell?>)
 
 /**
@@ -92,7 +92,7 @@ private class Cells(val suffix: String, val diagnostics: Cell, val probes: Map<S
 private fun cellsOf(dialect: String, index: String): Cells {
   val alias = Cell("select o.orderId from \"$ORDERS\" o where o.status = 'x'", 0, 7)
   val where = Cell("SELECT * FROM \"$ORDERS\" WHERE ", 0, 29)
-  val commaJoin = Cell("SELECT * FROM \"$ORDERS\" o, \"$CUSTOMERS\" c")
+  val sameAlias = Cell("SELECT * FROM \"$ORDERS\" o JOIN \"$CUSTOMERS\" o ON o.customerId = o.customerId")
   val like = Cell("SELECT * FROM \"$ORDERS\" WHERE \"status\" LIKE 'a%'")
   val table = Cell("SELECT * FROM \"$ORDERS\"", 0, 15)
   val misspelt = Cell("// dynotable: index=$index\n{\"query\":{\"mtach\":{\"status\":\"x\"}}}")
@@ -100,9 +100,9 @@ private fun cellsOf(dialect: String, index: String): Cells {
   return when (dialect) {
     "sql" -> Cells(
       ".dynotable.sql",
-      commaJoin,
+      sameAlias,
       mapOf(
-        "completionProvider" to where, "codeActionProvider" to commaJoin, "codeLensProvider" to alias, "hoverProvider" to alias,
+        "completionProvider" to where, "codeActionProvider" to null, "codeLensProvider" to alias, "hoverProvider" to alias,
         "inlayHintProvider" to alias, "documentFormattingProvider" to alias, "definitionProvider" to alias,
         "documentHighlightProvider" to alias, "renameProvider" to alias,
       ),

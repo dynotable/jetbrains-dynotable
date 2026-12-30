@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.6 (2026-12-30)
 
 - On Linux, the plugin finds a snap install of DynoTable and its port file.
 

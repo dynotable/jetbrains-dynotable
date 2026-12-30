@@ -192,8 +192,8 @@ and DynoTable SQL queries on DynamoDB Local:
 
 - These work: connect, completion, **Run**, **Attach SQL File**, the **SQL files** setting and **New
   DynoTable Query**.
-- These are not verified yet: PartiQL and OpenSearch queries, **Open in DynoTable**, and that the
-  plugin starts the app.
+- These are not verified yet: PartiQL and OpenSearch queries, **Open in DynoTable**, a snap install of
+  DynoTable, and that the plugin starts the app.
 
 These should work, but they are not verified yet:
 

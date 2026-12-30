@@ -241,6 +241,10 @@ interface RunResult {
   elapsedMs: number;
   executedStatement: string; // what ran; for opensearch, the request body as JSON
   effectiveRowCap: number;
+  exactness?: 'exact' | 'partial'; // sql only
+  partialReason?: string; // sql only: why it is `partial`, for example `precision`
+  estimates?: string[]; // sql only: for example `distinct-count` or `percentile`
+  downloadReason?: string; // sql only
 }
 ```
 
@@ -248,6 +252,14 @@ interface RunResult {
   it used in `effectiveRowCap`.
 - **Totals.** `totalRows: null` means the total is unknown. Do not show `returnedRows` as the total.
   `truncated: true` can come with an exact `totalRows`.
+- **Exactness (`sql`).** An older app does not send these fields.
+  - `exactness: "partial"` means that a computed number may not be exact. With `partialReason:
+    "precision"`, an aggregate is too large for a JSON number to hold exactly, or it read a field
+    that OpenSearch stores rounded. `exactness` says nothing about `truncated`.
+  - `estimates` lists the kinds of value that OpenSearch only estimates. It can come with
+    `exactness: "exact"`. When it is absent, the rows hold no estimate.
+  - `downloadReason` says why a query on an OpenSearch index read the documents instead of an answer
+    that the index computed.
 - **Columns.** Show `columns` as returned.
   - A qualified column such as `o.orderId` is a literal key of each row, not a path. It keeps its
     spelling.
@@ -318,6 +330,10 @@ line tool that an AI agent runs. It can do less than an editor session:
   name tables and indices of the bound profile.
 - **Completion gives keywords and field names only.** It gives no stored sample values and no
   values from an index. `completionItem/resolve` adds no sample values.
+- **Large downloads stop.** A `sql` run that must download the data stops at about 100,000 items or
+  100 MB. It returns no rows and fails with `download-budget`. `data.verdict.reason` says why the
+  query downloads, and `data.verdict.token` is a string. To download anyway, run the same statement
+  again with the argument `acknowledgeDownload: {token, reason}`.
 - **Refused commands.** `dynotable.openInApp`, `dynotable.validateQuery` and any unknown command fail
   with `agent-refused`. A lens or a code action can still offer `dynotable.openInApp`.
 - Diagnostics, hover, inlay hints, code lens, code actions, formatting, definition, document
@@ -399,6 +415,7 @@ The `-32803` codes:
 | `planner-refused`         | The query is too large for this device.                                      |
 | `profile-not-exposed`     | Agent sessions only: the profile is not found, or not available to agents.   |
 | `agent-refused`           | Agent sessions only: the request is not open to agent sessions.              |
+| `download-budget`         | Agent sessions only: the query downloads too much data.                      |
 | `run-failed`              | Any other failure. `message` says what went wrong.                           |
 
 The list of codes can grow. Treat an unknown code as `run-failed`.

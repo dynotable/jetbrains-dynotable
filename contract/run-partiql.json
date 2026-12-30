@@ -14,7 +14,7 @@
       "productId": "PROD001",
       "orderId": "ORD2024056001",
       "customerId": "CUST056",
-      "orderDate": "2026-08-17T23:54:37.925Z",
+      "orderDate": "2026-10-15T07:14:29.292Z",
       "items": [
         "Standard Pack"
       ],
@@ -25,7 +25,7 @@
       "productId": "PROD002",
       "orderId": "ORD2024098001",
       "customerId": "CUST098",
-      "orderDate": "2026-01-03T02:19:15.022Z",
+      "orderDate": "2026-03-02T09:39:06.389Z",
       "items": [
         "Premium Kit",
         "Widget A"
@@ -37,7 +37,7 @@
       "productId": "PROD005",
       "orderId": "ORD2024085001",
       "customerId": "CUST085",
-      "orderDate": "2026-07-03T23:05:35.188Z",
+      "orderDate": "2026-08-31T06:25:26.555Z",
       "items": [
         "Premium Kit"
       ],
@@ -48,7 +48,7 @@
   "totalRows": null,
   "truncated": true,
   "approximateBytes": 527,
-  "elapsedMs": 67,
+  "elapsedMs": 7,
   "executedStatement": "SELECT * FROM \"orders\"",
   "effectiveRowCap": 3
 }

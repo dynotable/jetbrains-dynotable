@@ -40,6 +40,7 @@ fun summary(result: RunResult): String {
     result.totalRows?.let { "$returned of ${jsNumber(it)} rows" } ?: "$returned ${if (result.returnedRows == 1.0) "row" else "rows"}",
   )
   if (result.truncated) parts += if (result.totalRows == null) "limited to $cap rows, total unknown" else "limited to $cap rows"
+  if (!result.estimates.isNullOrEmpty()) parts += "estimated values"
   result.itemsScanned?.let { parts += "${jsNumber(it)} items scanned" }
   parts += "${jsNumber(result.elapsedMs)} ms"
   return parts.joinToString(" · ")

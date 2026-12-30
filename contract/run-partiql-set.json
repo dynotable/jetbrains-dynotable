@@ -76,7 +76,7 @@
   "totalRows": 2,
   "truncated": false,
   "approximateBytes": 427,
-  "elapsedMs": 5,
+  "elapsedMs": 4,
   "executedStatement": "SELECT * FROM \"set-types\"",
   "effectiveRowCap": 3
 }

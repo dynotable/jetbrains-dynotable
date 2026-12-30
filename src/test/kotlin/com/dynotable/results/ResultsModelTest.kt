@@ -59,6 +59,15 @@ class ResultsModelTest {
     )
   }
 
+  // OpenSearch estimates a distinct count or a percentile, also in a result the app calls `exact`.
+  @Test
+  fun `a result with estimated values says so`() {
+    assertEquals(
+      "1 row · estimated values · 5 ms",
+      summary(result("returnedRows" to 1.0, "exactness" to "exact", "estimates" to listOf("distinct-count"))),
+    )
+  }
+
   // A path reader would answer "B".
   @Test
   fun `a qualified column is a literal key`() {

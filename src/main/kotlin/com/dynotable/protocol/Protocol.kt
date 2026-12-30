@@ -89,6 +89,12 @@ data class RunResult(
   val elapsedMs: Double,
   val executedStatement: String,
   val effectiveRowCap: Double,
+  /** `exact`, or `partial` when a computed number may not be exact. */
+  val exactness: String?,
+  val partialReason: String?,
+  /** The kinds of server estimate in the rows. */
+  val estimates: List<String>?,
+  val downloadReason: String?,
 ) {
   companion object {
     fun from(value: Any?, strict: Boolean = false): RunResult = read(value, strict) {
@@ -103,6 +109,10 @@ data class RunResult(
         elapsedMs = required("elapsedMs", ::number),
         executedStatement = required("executedStatement", ::string),
         effectiveRowCap = required("effectiveRowCap", ::number),
+        exactness = optional("exactness", ::string),
+        partialReason = optional("partialReason", ::string),
+        estimates = optional("estimates") { e, p -> list(e, p, ::string) },
+        downloadReason = optional("downloadReason", ::string),
       )
     }
   }

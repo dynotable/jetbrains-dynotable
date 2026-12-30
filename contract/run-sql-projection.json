@@ -44,7 +44,8 @@
   "truncated": false,
   "itemsScanned": 2,
   "approximateBytes": 171,
-  "elapsedMs": 89,
+  "elapsedMs": 214,
   "executedStatement": "SELECT itemId, tags, scores FROM \"set-types\"",
-  "effectiveRowCap": 3
+  "effectiveRowCap": 3,
+  "exactness": "exact"
 }

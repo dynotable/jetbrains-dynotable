@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- DynoTable Results shows "estimated values" when OpenSearch estimates a distinct count or a
+  percentile. This needs DynoTable 1.27.0 or later.
+
 ## 0.1.6 (2026-12-30)
 
 - On Linux, the plugin finds a snap install of DynoTable and its port file.

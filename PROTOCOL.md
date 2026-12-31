@@ -266,8 +266,9 @@ interface RunResult {
   - An unqualified, unquoted SQL identifier comes back in lower case: `GROUP BY customerId` answers
     the column `customerid`.
   - A `sql` projection that names its columns answers them in the order of the query.
-  - A `sql` `SELECT *` answers one column per attribute, sorted. Over a join, these are
-    `<alias>.<attribute>` keys, sorted.
+  - A `sql` `SELECT *` answers one column per attribute, sorted. When the app reads the table in
+    several pages, an attribute that first appears on a later page can come at the end. Over a join,
+    these are `<alias>.<attribute>` keys, sorted.
   - For `partiql` and `opensearch`, `columns` is the union of the row keys in first-seen order. A
     row can lack a key.
 - **Values (`sql` and `partiql`).** Both dialects answer the same shapes:

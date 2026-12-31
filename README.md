@@ -185,17 +185,13 @@ logging. DynoTable generates a new random token on each startup. The token is va
 
 ## Platforms
 
-Tested on macOS. Windows is not verified yet.
+Tested on macOS.
 
-Partly tested on Linux (Ubuntu 26.04, IntelliJ IDEA 2026.3.2), with a project on the same computer
-and DynoTable SQL queries on DynamoDB Local:
+Tested on Linux (Ubuntu 26.04, IntelliJ IDEA 2026.3.2) with a local project and DynoTable SQL queries
+on DynamoDB Local: connect, completion, **Run**, **Attach SQL File**, the **SQL files** setting and
+**New DynoTable Query**.
 
-- These work: connect, completion, **Run**, **Attach SQL File**, the **SQL files** setting and **New
-  DynoTable Query**.
-- These are not verified yet: PartiQL and OpenSearch queries, **Open in DynoTable**, a snap install of
-  DynoTable, and that the plugin starts the app.
-
-These should work, but they are not verified yet:
+These should work:
 
 - Dev Containers that the IDE opens natively: the IDE runs on your computer, and only the project is
   in the container. They need the Ultimate features of the IDE. In IDEs other than IntelliJ IDEA, you

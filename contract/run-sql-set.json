@@ -77,7 +77,8 @@
   "truncated": false,
   "itemsScanned": 2,
   "approximateBytes": 424,
-  "elapsedMs": 125,
+  "elapsedMs": 101,
   "executedStatement": "SELECT * FROM \"set-types\"",
-  "effectiveRowCap": 3
+  "effectiveRowCap": 3,
+  "exactness": "exact"
 }
